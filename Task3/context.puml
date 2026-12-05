@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Container>
+title Открытие депозитов: контекст MVP
+Person(newcust, "Новый клиент")
+Person(customer, "Клиент банка")
+Person(operator, "Оператор банка")
+Person(desk, "Менеджер отделения")
+Person(back, "Депозитный и кредитный офисы")
+System(bank, "Цифровые депозиты банка", "Сайт, интернет-банк, сервис заявок и интеграция")
+System_Ext(core, "АБС банка", "Учёт вкладов и утверждённых ставок")
+System_Ext(crm, "CRM банка", "Обратные звонки")
+System_Ext(sms, "SMS-шлюз и оператор")
+Rel(newcust, bank, "Смотрит ставки, оставляет контакты")
+Rel(customer, bank, "Выбирает счёт и сумму, подтверждает кодом")
+Rel(bank, crm, "Лид для звонка")
+Rel(operator, crm, "Обрабатывает лид")
+Rel(operator, newcust, "Консультирует и приглашает в отделение")
+Rel(desk, newcust, "Проверяет документы")
+Rel(desk, core, "Оформляет документы")
+Rel(back, core, "Оценивает риск и утверждает условия по ролям")
+Rel(bank, core, "Асинхронно передаёт заявки")
+Rel(core, bank, "Версии ставок и результаты учёта")
+Rel(bank, sms, "Запрашивает код или уведомление")
+Rel(sms, customer, "Доставляет SMS")
+@enduml

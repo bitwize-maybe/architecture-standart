@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Component>
+title Компоненты контейнера распространения ставок
+System_Ext(core, "АБС: адаптер и шина Kafka")
+Container_Boundary(dist, "Распространение ставок") {
+Component(reader, "Приёмник версий", "Kafka consumer", "Проверяет порядок и дедуплицирует")
+Component(pub, "Публикация в CRM", "Внутренний адаптер", "Обновляет проекцию")
+Component(exporter, "Экспортёр", "CSV / подпись", "Готовит полный выпуск")
+Component(delivery, "Файловая доставка", "SFTP-адаптер", "Отправляет и повторяет")
+Component(ack, "Сверка подтверждений", "Планировщик", "Сигнализирует о просрочке")
+}
+ContainerDb(register, "Журнал выпусков", "MS SQL", "Версия, публичные строки и ACK")
+System_Ext(crm, "CRM банка")
+System_Ext(partner, "Система партнёра")
+Rel(core, reader, "Событие после утверждения")
+Rel(reader, register, "Актуальный снимок и журнал")
+Rel(reader, pub, "Новая версия")
+Rel(pub, crm, "Версионированный публичный справочник")
+Rel(reader, exporter, "Сформировать выпуск")
+Rel(exporter, register, "Читает полный снимок")
+Rel(exporter, delivery, "Файл и подписанный манифест")
+Rel(delivery, partner, "Атомарная передача файла")
+Rel(partner, ack, "Файл ACK")
+Rel(ack, register, "Хранит подтверждённую версию")
+Rel(ack, delivery, "Повтор при просрочке")
+@enduml
