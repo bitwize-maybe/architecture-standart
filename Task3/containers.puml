@@ -1,0 +1,43 @@
+@startuml
+!include <C4/C4_Container>
+title Открытие депозитов: контейнеры MVP
+Person(client, "Клиент банка")
+Person(visitor, "Посетитель")
+Person(office, "Фронт-офис и два бэк-офиса")
+Person(agent, "Оператор банка")
+Container(site, "Сайт", "PHP / React", "Публичный каталог и лиды")
+System_Boundary(ib, "Интернет-банк") {
+Container(mvc, "Интернет-банк", "ASP.NET MVC 4.5", "Аутентификация и UI")
+ContainerDb(legacy, "Данные интернет-банка", "MS SQL", "Существующие учётные записи")
+Container(api, "Депозиты", ".NET", "Каталог, заявки, OTP, доставка лидов и событий")
+ContainerDb(db, "Данные депозитного канала", "MS SQL", "Проекции, заявки, outbox, статусы")
+}
+ContainerQueue(bus, "Шина", "Kafka", "Команды и события")
+System_Boundary(abs, "АБС") {
+Container(ui, "Рабочие места", "Delphi", "Раздельные роли и очереди")
+Container(adapter, "Адаптер АБС", "Java", "Пакетный обмен, дедупликация, сверка")
+ContainerDb(oracle, "Учёт и регистр ставок", "Oracle / PL/SQL", "Согласование, учёт и outbox")
+}
+System_Ext(crm, "CRM банка", "Лиды в очереди оператора")
+System_Ext(sms, "SMS-шлюз банка")
+System_Ext(tel, "Телеком-оператор")
+Rel(visitor, site, "Смотрит условия, оставляет ФИО и телефон")
+Rel(site, api, "HTTPS: публичные ставки и лид")
+Rel(client, mvc, "HTTPS: персональное предложение, счёт, сумма и код")
+Rel(mvc, legacy, "Данные существующего канала")
+Rel(mvc, api, "HTTPS: идентичность, заявка, OTP и статус")
+Rel(api, db, "Записывает команду и заявку атомарно; читает проекции")
+Rel(api, crm, "Передаёт лид для обратного звонка")
+Rel(agent, crm, "Обрабатывает лид")
+Rel(agent, visitor, "Звонит и приглашает в отделение")
+Rel(api, sms, "Запрос кода / уведомления")
+Rel(sms, tel, "Передаёт SMS")
+Rel(tel, client, "Код и результат")
+Rel(api, bus, "Команда на обработку заявки")
+Rel(bus, adapter, "Доставка команды")
+Rel(adapter, oracle, "Ограниченная запись и чтение outbox")
+Rel(adapter, bus, "Утверждённые ставки, сведения о счетах и результат")
+Rel(bus, api, "Обновляет проекцию и инициирует уведомление")
+Rel(office, ui, "Проверка документов, согласование, открытие")
+Rel(ui, oracle, "Ролевые процедуры")
+@enduml

@@ -1,0 +1,18 @@
+@startuml
+!include <C4/C4_Container>
+title Распространение ставок: контекст
+Person(back, "Кредитный и депозитный офисы")
+Person(operator, "Оператор банка")
+Person(partnerAgent, "Оператор партнёра")
+System_Ext(abs, "АБС", "Утверждает условия")
+System(rates, "Распространение публичных ставок")
+System_Ext(crm, "CRM банка")
+System_Ext(partner, "Система партнёра")
+Rel(back, abs, "Согласуют ставки по ролям")
+Rel(abs, rates, "Новая утверждённая версия")
+Rel(rates, crm, "Внутреннее обновление справочника")
+Rel(rates, partner, "Файл публичных условий")
+Rel(partner, rates, "Подтверждение импорта")
+Rel(operator, crm, "Консультирует по действующей версии")
+Rel(partnerAgent, partner, "Консультирует по локальной копии")
+@enduml
